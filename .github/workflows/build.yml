@@ -3,31 +3,51 @@ name: Build CubeLoader APK
 on:
   push:
     branches: [main]
+    tags: ['v*']
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.7
 
       - name: Build debug APK
         run: gradle assembleDebug --stacktrace
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - name: Name the APK
+        run: |
+          VERSION="dev"
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then VERSION="${GITHUB_REF_NAME#v}"; fi
+          cp app/build/outputs/apk/debug/app-debug.apk "CubeLoader-${VERSION}.apk"
+
+      - uses: actions/upload-artifact@v4
         with:
-          name: CubeLoader-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: CubeLoader-apk
+          path: CubeLoader-*.apk
+
+      - name: Release notes
+        if: github.ref_type == 'tag'
+        run: |
+          git fetch --tags --force
+          git tag -l "$GITHUB_REF_NAME" --format='%(contents)' > notes.txt
+
+      - name: Publish release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          name: CubeLoader ${{ github.ref_name }}
+          body_path: notes.txt
+          files: CubeLoader-*.apk
