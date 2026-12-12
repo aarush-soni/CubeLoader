@@ -7,7 +7,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
@@ -35,6 +37,7 @@ val BgTop = Color(0xFF15122E)
 val CardBg = Color(0xFF16162B)
 val Muted = Color(0xFF9A9AB5)
 val Red = Color(0xFFFF6B6B)
+val Outline = Color(0xFF2A2A44)
 
 val AccentBrush = Brush.horizontalGradient(listOf(Green, Cyan))
 val ScreenBrush = Brush.verticalGradient(listOf(BgTop, Bg))
@@ -65,7 +68,7 @@ fun CubeCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() 
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = CardBg),
+        colors = CardDefaults.cardColors(containerColor = CardBg.copy(alpha = 0.9f)),
         border = BorderStroke(
             1.dp,
             Brush.horizontalGradient(listOf(Green.copy(alpha = 0.45f), Cyan.copy(alpha = 0.25f)))
@@ -89,15 +92,36 @@ fun GradientButton(
             .clip(RoundedCornerShape(16.dp))
             .background(if (enabled) AccentBrush else DisabledBrush)
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(vertical = 16.dp, horizontal = 20.dp),
+            .padding(vertical = 15.dp, horizontal = 20.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text,
             color = if (enabled) Color.Black else Muted,
             fontWeight = FontWeight.ExtraBold,
-            fontSize = 16.sp
+            fontSize = 15.sp
         )
+    }
+}
+
+@Composable
+fun PillButton(
+    text: String,
+    color: Color,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    val shape = RoundedCornerShape(50)
+    Box(
+        modifier = modifier
+            .clip(shape)
+            .background(color.copy(alpha = 0.16f))
+            .border(1.dp, color.copy(alpha = 0.5f), shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 7.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(text, color = color, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -108,7 +132,7 @@ fun Chip(label: String, selected: Boolean, onClick: () -> Unit) {
         modifier = Modifier
             .clip(shape)
             .background(if (selected) Green.copy(alpha = 0.22f) else CardBg)
-            .border(1.dp, if (selected) Green else Color(0xFF2A2A44), shape)
+            .border(1.dp, if (selected) Green else Outline, shape)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
@@ -132,5 +156,46 @@ fun TypeBadge(type: String) {
             .padding(horizontal = 10.dp, vertical = 4.dp)
     ) {
         Text(type, color = color, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+fun StatTile(label: String, value: String, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(16.dp)
+    Column(
+        modifier = modifier
+            .clip(shape)
+            .background(CardBg.copy(alpha = 0.8f))
+            .border(1.dp, Outline, shape)
+            .padding(14.dp)
+    ) {
+        Text(label, color = Muted, fontSize = 12.sp)
+        Text(value, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Green, maxLines = 1)
+    }
+}
+
+@Composable
+fun ScreenHeader(title: String, subtitle: String) {
+    Column {
+        Text(title, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+        Text(subtitle, color = Muted, fontSize = 13.sp)
+    }
+}
+
+@Composable
+fun ProgressBar(fraction: Float, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(10.dp)
+            .clip(RoundedCornerShape(50))
+            .background(Outline)
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth(fraction.coerceIn(0f, 1f))
+                .fillMaxHeight()
+                .background(AccentBrush)
+        )
     }
 }
