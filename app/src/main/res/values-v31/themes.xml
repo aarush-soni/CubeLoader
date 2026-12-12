@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.CubeLoader" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#FF0A0A18</item>
+        <item name="android:statusBarColor">#FF0A0A18</item>
+        <item name="android:navigationBarColor">#FF16162B</item>
+        <item name="android:windowSplashScreenBackground">#FF0A0A18</item>
+    </style>
+</resources>

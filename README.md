@@ -3,14 +3,17 @@
 A launcher and manager for Minecraft (Bedrock Edition) on Android.
 It uses the Minecraft you already have installed. It does not contain or download the game.
 
-## v0.1 features
-- Detects the installed Minecraft and shows its version
-- Launches Minecraft
-- Library: add .mcworld / .mcpack / .mcaddon / .mctemplate files and send them to Minecraft to import
+## Features
+- Opening animation (can be turned off in Settings)
+- Detects the installed Minecraft and shows its version, one-tap launch
+- Library: add .mcworld / .mcpack / .mcaddon / .mctemplate files, filter by type, see real world and pack names
+- Import files into Minecraft, save copies anywhere (export), delete with confirmation
+- Game info: device and Minecraft details with a copyable report
+- Settings and update check
 
 ## Build
-Push to `main`. GitHub Actions builds the APK.
-Open the **Actions** tab, pick the latest run, and download **CubeLoader-debug-apk** from Artifacts.
+Push a version tag (see `release.sh`). GitHub Actions builds the APK and publishes a Release.
+For signed builds that update cleanly, follow `SIGNING.md` once.
 
 ## Disclaimer
 NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
