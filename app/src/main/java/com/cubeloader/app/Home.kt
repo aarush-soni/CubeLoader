@@ -1,12 +1,9 @@
 package com.cubeloader.app
 
-import android.content.Context
-import android.content.Intent
-import android.net.Uri
-import android.widget.Toast
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -50,14 +47,6 @@ private val tips = listOf(
     "You can turn off the opening animation in Settings."
 )
 
-private fun openUrl(ctx: Context, url: String) {
-    try {
-        ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-    } catch (e: Exception) {
-        Toast.makeText(ctx, "Could not open the browser", Toast.LENGTH_SHORT).show()
-    }
-}
-
 @Composable
 private fun Divider() {
     Box(Modifier.fillMaxWidth().height(1.dp).background(Outline))
@@ -71,35 +60,37 @@ private fun CardHeader(title: String, trailing: @Composable () -> Unit) {
     }
     Spacer(Modifier.height(8.dp))
     Divider()
-    Spacer(Modifier.height(8.dp))
+    Spacer(Modifier.height(10.dp))
 }
 
+/** One of the three side-by-side tiles inside the Content card. */
 @Composable
-private fun ItemRow(emoji: String, title: String, trailing: String, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+private fun ContentTile(
+    emoji: String,
+    label: String,
+    count: Int,
+    color: Color,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    val shape = RoundedCornerShape(16.dp)
+    Column(
+        modifier = modifier
+            .clip(shape)
+            .background(color.copy(alpha = 0.10f))
+            .border(1.dp, color.copy(alpha = 0.35f), shape)
             .clickable(onClick = onClick)
-            .padding(vertical = 8.dp, horizontal = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Box(
-            Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(Green.copy(alpha = 0.14f)),
-            contentAlignment = Alignment.Center
-        ) { Text(emoji, fontSize = 17.sp) }
-        Spacer(Modifier.width(10.dp))
-        Text(title, modifier = Modifier.weight(1f), fontWeight = FontWeight.Medium)
-        if (trailing.isNotEmpty()) {
-            Text(trailing, color = Green, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.width(6.dp))
-        }
-        Text("›", color = Muted, fontSize = 18.sp)
+        Text(emoji, fontSize = 20.sp)
+        Text(count.toString(), fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = color)
+        Text(label, color = Muted, fontSize = 11.sp)
     }
 }
 
 @Composable
-fun HomeScreen(onLaunch: () -> Unit, onOpenLibrary: () -> Unit) {
+fun HomeScreen(onLaunch: () -> Unit, onOpenLibrary: (String) -> Unit) {
     val ctx = LocalContext.current
     val info = remember { Minecraft.info(ctx) }
     val counts = remember { Library.countsByType(ctx) }
@@ -168,38 +159,48 @@ fun HomeScreen(onLaunch: () -> Unit, onOpenLibrary: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             CubeCard(Modifier.weight(1f).fillMaxHeight()) {
-                CardHeader("Mods") { PillButton("Soon", Purple) {} }
+                CardHeader("Mods") { SoonBadge() }
                 Column(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text("🧩", fontSize = 34.sp)
+                    Text("🧩", fontSize = 32.sp)
                     Spacer(Modifier.height(6.dp))
-                    Text("Mod loading is coming soon", color = Muted, fontSize = 13.sp)
+                    Text("Mod loading is on the way", color = Muted, fontSize = 13.sp)
                 }
             }
 
-            CubeCard(Modifier.weight(1f).fillMaxHeight()) {
+            CubeCard(Modifier.weight(1.5f).fillMaxHeight()) {
                 CardHeader("Content") {
                     Text(
                         "View all ›",
                         color = Muted,
                         fontSize = 13.sp,
-                        modifier = Modifier.clickable(onClick = onOpenLibrary)
+                        modifier = Modifier.clickable { onOpenLibrary("All") }
                     )
                 }
-                ItemRow("🌍", "Worlds", worlds.toString(), onOpenLibrary)
-                ItemRow("🎨", "Packs", packs.toString(), onOpenLibrary)
-                ItemRow("🧩", "Add-ons", addons.toString(), onOpenLibrary)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ContentTile("🌍", "Worlds", worlds, Cyan, Modifier.weight(1f)) {
+                        onOpenLibrary("Worlds")
+                    }
+                    ContentTile("🎨", "Packs", packs, Green, Modifier.weight(1f)) {
+                        onOpenLibrary("Packs")
+                    }
+                    ContentTile("🧩", "Add-ons", addons, Purple, Modifier.weight(1f)) {
+                        onOpenLibrary("Add-ons")
+                    }
+                }
             }
 
             CubeCard(Modifier.weight(1f).fillMaxHeight()) {
-                CardHeader("Resource hub") {}
-                ItemRow("🔥", "CurseForge", "") {
-                    openUrl(ctx, "https://www.curseforge.com/minecraft-bedrock")
-                }
-                ItemRow("📥", "CubeLoader releases", "") {
-                    openUrl(ctx, "https://github.com/aarush-soni/CubeLoader/releases")
+                CardHeader("Resource hub") { SoonBadge() }
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text("🌐", fontSize = 32.sp)
+                    Spacer(Modifier.height(6.dp))
+                    Text("Add-ons and resources will appear here", color = Muted, fontSize = 13.sp)
                 }
             }
         }

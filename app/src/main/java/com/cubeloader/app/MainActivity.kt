@@ -178,20 +178,30 @@ fun MainShell() {
     val updater = remember { UpdateController(ctx.applicationContext, scope) }
     var tab by remember { mutableIntStateOf(0) }
     var launching by remember { mutableStateOf(false) }
+    var libraryFilter by remember { mutableStateOf("All") }
 
     Box(Modifier.fillMaxSize().background(ScreenBrush)) {
         Snowfield(Modifier.fillMaxSize())
 
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.displayCutout)) {
-            TopBar(selected = tab, onSelect = { tab = it })
+            TopBar(
+                selected = tab,
+                onSelect = {
+                    tab = it
+                    if (it == 1) libraryFilter = "All"
+                }
+            )
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 Crossfade(targetState = tab, animationSpec = tween(250), label = "tab") { t ->
                     when (t) {
                         0 -> HomeScreen(
                             onLaunch = { launching = true },
-                            onOpenLibrary = { tab = 1 }
+                            onOpenLibrary = { f ->
+                                libraryFilter = f
+                                tab = 1
+                            }
                         )
-                        1 -> LibraryScreen()
+                        1 -> LibraryScreen(initialFilter = libraryFilter)
                         2 -> GameScreen()
                         else -> SettingsScreen(updater)
                     }
