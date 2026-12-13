@@ -21,6 +21,14 @@ object Library {
 
     fun count(ctx: Context): Int = dir(ctx).listFiles()?.count { it.isFile } ?: 0
 
+    /** Cheap counts per type (no zip reading), used by the Home screen. */
+    fun countsByType(ctx: Context): Map<String, Int> =
+        dir(ctx).listFiles()
+            ?.filter { it.isFile }
+            ?.groupingBy { typeOf(it) }
+            ?.eachCount()
+            ?: emptyMap()
+
     fun list(ctx: Context): List<LibraryItem> =
         dir(ctx).listFiles()
             ?.filter { it.isFile }

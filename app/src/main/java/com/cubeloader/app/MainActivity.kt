@@ -10,16 +10,16 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,13 +27,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -54,6 +55,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -136,6 +138,7 @@ fun SplashScreen(onDone: () -> Unit) {
         modifier = Modifier.fillMaxSize().background(ScreenBrush),
         contentAlignment = Alignment.Center
     ) {
+        Snowfield(Modifier.fillMaxSize())
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(28.dp)
@@ -174,14 +177,20 @@ fun MainShell() {
     val scope = rememberCoroutineScope()
     val updater = remember { UpdateController(ctx.applicationContext, scope) }
     var tab by remember { mutableIntStateOf(0) }
+    var launching by remember { mutableStateOf(false) }
 
     Box(Modifier.fillMaxSize().background(ScreenBrush)) {
-        Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.displayCutout)) {
-            SideNav(selected = tab, onSelect = { tab = it })
-            Box(Modifier.weight(1f).fillMaxHeight()) {
+        Snowfield(Modifier.fillMaxSize())
+
+        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.displayCutout)) {
+            TopBar(selected = tab, onSelect = { tab = it })
+            Box(Modifier.weight(1f).fillMaxWidth()) {
                 Crossfade(targetState = tab, animationSpec = tween(250), label = "tab") { t ->
                     when (t) {
-                        0 -> HomeScreen()
+                        0 -> HomeScreen(
+                            onLaunch = { launching = true },
+                            onOpenLibrary = { tab = 1 }
+                        )
                         1 -> LibraryScreen()
                         2 -> GameScreen()
                         else -> SettingsScreen(updater)
@@ -189,82 +198,127 @@ fun MainShell() {
                 }
             }
         }
+
+        if (launching) {
+            Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.displayCutout)) {
+                LaunchScreen(onClose = { launching = false })
+            }
+        }
     }
 }
 
-private val navItems = listOf(
-    "Home" to "🏠",
+private val tabs = listOf(
+    "Launch" to "🚀",
     "Library" to "📦",
     "Game" to "🎮",
     "Settings" to "⚙️"
 )
 
 @Composable
-fun SideNav(selected: Int, onSelect: (Int) -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxHeight()
-            .width(96.dp)
-            .background(CardBg.copy(alpha = 0.9f))
-            .padding(vertical = 10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically)
-    ) {
-        Image(
-            painter = painterResource(R.drawable.logo),
-            contentDescription = null,
-            modifier = Modifier.size(42.dp).clip(RoundedCornerShape(11.dp))
-        )
-        Spacer(Modifier.height(6.dp))
-        navItems.forEachIndexed { i, item ->
-            NavItem(label = item.first, emoji = item.second, selected = selected == i) {
-                onSelect(i)
+fun TopBar(selected: Int, onSelect: (Int) -> Unit) {
+    val ctx = LocalContext.current
+    val version = remember { Updater.currentVersion(ctx) }
+    val installed = remember { Minecraft.info(ctx) != null }
+
+    Column {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(60.dp)
+                .background(CardBg.copy(alpha = 0.92f))
+                .padding(horizontal = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Image(
+                painter = painterResource(R.drawable.logo),
+                contentDescription = null,
+                modifier = Modifier.size(36.dp).clip(RoundedCornerShape(10.dp))
+            )
+            Spacer(Modifier.width(10.dp))
+            Text(
+                "CubeLoader",
+                style = TextStyle(brush = AccentBrush, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+            )
+            Spacer(Modifier.width(18.dp))
+
+            Row(
+                modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                tabs.forEachIndexed { i, t ->
+                    TopTab(label = t.first, emoji = t.second, selected = selected == i) {
+                        onSelect(i)
+                    }
+                }
             }
+
+            Spacer(Modifier.width(12.dp))
+            Box(
+                Modifier
+                    .size(9.dp)
+                    .clip(CircleShape)
+                    .background(if (installed) Green else Red)
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                if (installed) "Minecraft found" else "Minecraft missing",
+                color = Muted,
+                fontSize = 12.sp
+            )
+            Spacer(Modifier.width(12.dp))
+            Chip("v$version", false) {}
         }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(Outline))
     }
 }
 
 @Composable
-private fun NavItem(label: String, emoji: String, selected: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(16.dp)
+private fun TopTab(label: String, emoji: String, selected: Boolean, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(14.dp)
     val bg by animateColorAsState(
-        targetValue = if (selected) Green.copy(alpha = 0.20f) else Color.Transparent,
+        targetValue = if (selected) Green.copy(alpha = 0.18f) else Color.Transparent,
         animationSpec = tween(250),
-        label = "navBg"
+        label = "tabBg"
     )
-    val borderColor by animateColorAsState(
-        targetValue = if (selected) Green.copy(alpha = 0.7f) else Color.Transparent,
-        animationSpec = tween(250),
-        label = "navBorder"
-    )
-    val textColor by animateColorAsState(
+    val fg by animateColorAsState(
         targetValue = if (selected) Green else Muted,
         animationSpec = tween(250),
-        label = "navText"
+        label = "tabFg"
     )
-    val scale by animateFloatAsState(
-        targetValue = if (selected) 1.08f else 1f,
+    val barWidth by animateDpAsState(
+        targetValue = if (selected) 24.dp else 0.dp,
         animationSpec = tween(250),
-        label = "navScale"
+        label = "tabBar"
     )
 
     Column(
         modifier = Modifier
-            .width(78.dp)
-            .scale(scale)
             .clip(shape)
             .background(bg)
-            .border(1.dp, borderColor, shape)
             .clickable(onClick = onClick)
-            .padding(vertical = 8.dp),
+            .padding(horizontal = 14.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(emoji, fontSize = 22.sp)
-        Text(
-            label,
-            color = textColor,
-            fontSize = 11.sp,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(emoji, fontSize = 16.sp)
+            Text(
+                label,
+                color = fg,
+                fontSize = 14.sp,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+            )
+        }
+        Spacer(Modifier.height(3.dp))
+        Box(
+            Modifier
+                .width(barWidth)
+                .height(3.dp)
+                .clip(RoundedCornerShape(50))
+                .background(AccentBrush)
         )
     }
 }
