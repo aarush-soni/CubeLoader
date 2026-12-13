@@ -74,6 +74,24 @@ object CloneLab {
             }
         }
 
+        // ---- Game info (read only) ----
+        log.add("--- Game info ---")
+        log.add("Application class: ${ai.className ?: "default"}")
+        val hasLicenceProtection = pi.activities?.any { it.name.startsWith("com.pairip") } == true
+        log.add("Google Play licence protection: ${if (hasLicenceProtection) "present" else "not found"}")
+        log.add("SDK: min ${ai.minSdkVersion}, target ${ai.targetSdkVersion}")
+        log.add("Game's native lib folder readable: ${File(ai.nativeLibraryDir).canRead()}")
+        try {
+            val gameCtx = ctx.createPackageContext(
+                Minecraft.PACKAGE,
+                Context.CONTEXT_INCLUDE_CODE or Context.CONTEXT_IGNORE_SECURITY
+            )
+            val c = gameCtx.classLoader.loadClass("com.mojang.minecraftpe.MainActivity")
+            log.add("OK: the game's own class loader works (${c.simpleName})")
+        } catch (t: Throwable) {
+            log.add("FAIL: game class loader: ${t.javaClass.simpleName}: ${t.message}")
+        }
+
         // ---- Native libraries ----
         log.add("--- Native libraries ---")
         val apks = mutableListOf<String>()

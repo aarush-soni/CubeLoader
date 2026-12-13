@@ -88,6 +88,12 @@ class MainActivity : ComponentActivity() {
         if (hasFocus) hideSystemBars()
     }
 
+    override fun onStart() {
+        super.onStart()
+        // Back in CubeLoader means the game is closed or left, so hide the in-game overlay.
+        Overlay.stop(this)
+    }
+
     private fun hideSystemBars() {
         val controller = WindowCompat.getInsetsController(window, window.decorView)
         controller.systemBarsBehavior =
@@ -202,7 +208,8 @@ fun MainShell() {
                             }
                         )
                         1 -> LibraryScreen(initialFilter = libraryFilter)
-                        2 -> GameScreen()
+                        2 -> ModsScreen()
+                        3 -> GameScreen()
                         else -> SettingsScreen(updater)
                     }
                 }
@@ -220,6 +227,7 @@ fun MainShell() {
 private val tabs = listOf(
     "Launch" to "🚀",
     "Library" to "📦",
+    "Mods" to "🧩",
     "Game" to "🎮",
     "Settings" to "⚙️"
 )

@@ -89,6 +89,14 @@ fun LaunchScreen(onClose: () -> Unit) {
         step(0.35f, "Found Minecraft ${info.versionName}", "Game found")
         step(0.55f, "Reading library: ${Library.count(ctx)} item(s)", "Checking your library")
         step(0.75f, "Library ready", "Library ready")
+        if (OverlayPrefs.enabled(ctx)) {
+            if (Overlay.hasPermission(ctx)) {
+                Overlay.start(ctx)
+                step(0.82f, "Overlay started", "Overlay ready")
+            } else {
+                step(0.82f, "Overlay skipped: permission not allowed", "Overlay skipped")
+            }
+        }
         step(0.90f, "Handing over to Minecraft", "Game ready")
 
         if (Minecraft.launch(ctx)) {
@@ -98,6 +106,7 @@ fun LaunchScreen(onClose: () -> Unit) {
             delay(1500)
             onClose()
         } else {
+            Overlay.stop(ctx)
             log.add("[${stamp()}] Android refused to open Minecraft")
             title = "Could not start Minecraft"
             status = "Try opening it once from your app drawer"
