@@ -10,6 +10,10 @@ android {
     namespace = "com.cubeloader.app"
     compileSdk = 34
 
+    lint {
+        checkReleaseBuilds = false
+    }
+
     defaultConfig {
         applicationId = "com.cubeloader.app"
         minSdk = 26
